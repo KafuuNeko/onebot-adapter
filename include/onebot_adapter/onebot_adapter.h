@@ -64,19 +64,19 @@ public:
     
     // 用户和群组信息
     // 获取用户信息
-    ApiResponse get_stranger_info(const std::string& user_id, bool no_cache = false) const;
+    UserInfo get_stranger_info(const std::string& user_id, bool no_cache = false) const;
     
     // 获取群信息
-    ApiResponse get_group_info(const std::string& group_id, bool no_cache = false) const;
+    GroupInfo get_group_info(const std::string& group_id, bool no_cache = false) const;
     
     // 获取群列表
-    ApiResponse get_group_list(bool no_cache = false) const;
+    GroupList get_group_list(bool no_cache = false) const;
     
     // 获取群成员信息
-    ApiResponse get_group_member_info(const std::string& group_id, const std::string& user_id, bool no_cache = false) const;
+    GroupMemberInfo get_group_member_info(const std::string& group_id, const std::string& user_id, bool no_cache = false) const;
     
     // 获取群成员列表
-    ApiResponse get_group_member_list(const std::string& group_id, bool no_cache = false) const;
+    GroupMemberList get_group_member_list(const std::string& group_id, bool no_cache = false) const;
 
 private:
     void on_websocket_message(const std::string& data);

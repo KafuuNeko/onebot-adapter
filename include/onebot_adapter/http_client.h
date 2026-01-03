@@ -37,19 +37,19 @@ public:
     [[nodiscard]] bool delete_msg(const std::string& message_id) const;
     
     // 获取用户信息
-    [[nodiscard]] ApiResponse get_stranger_info(const std::string& user_id, bool no_cache = false) const;
+    [[nodiscard]] UserInfo get_stranger_info(const std::string& user_id, bool no_cache = false) const;
     
     // 获取群信息
-    [[nodiscard]] ApiResponse get_group_info(const std::string& group_id, bool no_cache = false) const;
+    [[nodiscard]] GroupInfo get_group_info(const std::string& group_id, bool no_cache = false) const;
     
     // 获取群列表
-    [[nodiscard]] ApiResponse get_group_list(bool no_cache = false) const;
+    [[nodiscard]] GroupList get_group_list(bool no_cache = false) const;
     
     // 获取群成员信息
-    [[nodiscard]] ApiResponse get_group_member_info(const std::string& group_id, const std::string& user_id, bool no_cache = false) const;
+    [[nodiscard]] GroupMemberInfo get_group_member_info(const std::string& group_id, const std::string& user_id, bool no_cache = false) const;
     
     // 获取群成员列表
-    [[nodiscard]] ApiResponse get_group_member_list(const std::string& group_id, bool no_cache = false) const;
+    [[nodiscard]] GroupMemberList get_group_member_list(const std::string& group_id, bool no_cache = false) const;
 
 private:
     static json message_to_json(const Message& message);

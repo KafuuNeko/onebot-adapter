@@ -169,23 +169,23 @@ bool OneBotAdapter::delete_message(const std::string& message_id) const {
     return http_client_->delete_msg(message_id);
 }
 
-ApiResponse OneBotAdapter::get_stranger_info(const std::string& user_id, const bool no_cache) const {
+UserInfo OneBotAdapter::get_stranger_info(const std::string& user_id, const bool no_cache) const {
     return http_client_->get_stranger_info(user_id, no_cache);
 }
 
-ApiResponse OneBotAdapter::get_group_info(const std::string& group_id, const bool no_cache) const {
+GroupInfo OneBotAdapter::get_group_info(const std::string& group_id, const bool no_cache) const {
     return http_client_->get_group_info(group_id, no_cache);
 }
 
-ApiResponse OneBotAdapter::get_group_list(const bool no_cache) const {
+GroupList OneBotAdapter::get_group_list(const bool no_cache) const {
     return http_client_->get_group_list(no_cache);
 }
 
-ApiResponse OneBotAdapter::get_group_member_info(const std::string& group_id, const std::string& user_id, const bool no_cache) const {
+GroupMemberInfo OneBotAdapter::get_group_member_info(const std::string& group_id, const std::string& user_id, const bool no_cache) const {
     return http_client_->get_group_member_info(group_id, user_id, no_cache);
 }
 
-ApiResponse OneBotAdapter::get_group_member_list(const std::string& group_id, const bool no_cache) const {
+GroupMemberList OneBotAdapter::get_group_member_list(const std::string& group_id, const bool no_cache) const {
     return http_client_->get_group_member_list(group_id, no_cache);
 }
 

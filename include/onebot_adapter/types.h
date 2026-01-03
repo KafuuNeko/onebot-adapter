@@ -177,5 +177,9 @@ struct MessageInfo {
     json raw_data;
 };
 
+// 类型别名
+using GroupList = std::vector<GroupInfo>;
+using GroupMemberList = std::vector<GroupMemberInfo>;
+
 } // namespace onebot
 

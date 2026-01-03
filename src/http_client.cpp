@@ -196,44 +196,125 @@ bool HttpClient::delete_msg(const std::string& message_id) const {
     return send_api_request("delete_msg", params);
 }
 
-ApiResponse HttpClient::get_stranger_info(const std::string& user_id, bool no_cache) const {
+namespace {
+    // 辅助函数：从JSON解析UserInfo
+    UserInfo parse_user_info(const json& data) {
+        UserInfo info;
+        if (data.contains("user_id")) {
+            if (data["user_id"].is_string()) {
+                info.user_id = data["user_id"].get<std::string>();
+            } else {
+                info.user_id = std::to_string(data["user_id"].get<int64_t>());
+            }
+        }
+        info.nickname = data.value("nickname", "");
+        info.sex = data.value("sex", "");
+        info.age = data.value("age", 0);
+        info.raw_data = data;
+        return info;
+    }
+
+    // 辅助函数：从JSON解析GroupInfo
+    GroupInfo parse_group_info(const json& data) {
+        GroupInfo info;
+        if (data.contains("group_id")) {
+            if (data["group_id"].is_string()) {
+                info.group_id = data["group_id"].get<std::string>();
+            } else {
+                info.group_id = std::to_string(data["group_id"].get<int64_t>());
+            }
+        }
+        info.group_name = data.value("group_name", "");
+        info.member_count = data.value("member_count", 0);
+        info.max_member_count = data.value("max_member_count", 0);
+        info.raw_data = data;
+        return info;
+    }
+
+    // 辅助函数：从JSON解析GroupMemberInfo
+    GroupMemberInfo parse_group_member_info(const json& data) {
+        GroupMemberInfo info;
+        if (data.contains("user_id")) {
+            if (data["user_id"].is_string()) {
+                info.user_id = data["user_id"].get<std::string>();
+            } else {
+                info.user_id = std::to_string(data["user_id"].get<int64_t>());
+            }
+        }
+        info.nickname = data.value("nickname", "");
+        info.card = data.value("card", "");
+        info.role = data.value("role", "");
+        info.raw_data = data;
+        return info;
+    }
+}
+
+UserInfo HttpClient::get_stranger_info(const std::string& user_id, bool no_cache) const {
     json params = {{"user_id", user_id}};
     if (no_cache) {
         params["no_cache"] = true;
     }
-    return send_api_request_with_response("get_stranger_info", params);
+    const ApiResponse response = send_api_request_with_response("get_stranger_info", params);
+    if (!response.success) {
+        return UserInfo{}; // 返回空对象
+    }
+    return parse_user_info(response.data);
 }
 
-ApiResponse HttpClient::get_group_info(const std::string& group_id, bool no_cache) const {
+GroupInfo HttpClient::get_group_info(const std::string& group_id, bool no_cache) const {
     json params = {{"group_id", group_id}};
     if (no_cache) {
         params["no_cache"] = true;
     }
-    return send_api_request_with_response("get_group_info", params);
+    const ApiResponse response = send_api_request_with_response("get_group_info", params);
+    if (!response.success) {
+        return GroupInfo{}; // 返回空对象
+    }
+    return parse_group_info(response.data);
 }
 
-ApiResponse HttpClient::get_group_list(bool no_cache) const {
+GroupList HttpClient::get_group_list(bool no_cache) const {
     json params;
     if (no_cache) {
         params["no_cache"] = true;
     }
-    return send_api_request_with_response("get_group_list", params);
+    ApiResponse response = send_api_request_with_response("get_group_list", params);
+    GroupList result;
+    if (!response.success || !response.data.is_array()) {
+        return result; // 返回空列表
+    }
+    for (const auto& item : response.data) {
+        result.push_back(parse_group_info(item));
+    }
+    return result;
 }
 
-ApiResponse HttpClient::get_group_member_info(const std::string& group_id, const std::string& user_id, bool no_cache) const {
+GroupMemberInfo HttpClient::get_group_member_info(const std::string& group_id, const std::string& user_id, bool no_cache) const {
     json params = {{"group_id", group_id}, {"user_id", user_id}};
     if (no_cache) {
         params["no_cache"] = true;
     }
-    return send_api_request_with_response("get_group_member_info", params);
+    const ApiResponse response = send_api_request_with_response("get_group_member_info", params);
+    if (!response.success) {
+        return GroupMemberInfo{}; // 返回空对象
+    }
+    return parse_group_member_info(response.data);
 }
 
-ApiResponse HttpClient::get_group_member_list(const std::string& group_id, bool no_cache) const {
+GroupMemberList HttpClient::get_group_member_list(const std::string& group_id, bool no_cache) const {
     json params = {{"group_id", group_id}};
     if (no_cache) {
         params["no_cache"] = true;
     }
-    return send_api_request_with_response("get_group_member_list", params);
+    ApiResponse response = send_api_request_with_response("get_group_member_list", params);
+    GroupMemberList result;
+    if (!response.success || !response.data.is_array()) {
+        return result; // 返回空列表
+    }
+    for (const auto& item : response.data) {
+        result.push_back(parse_group_member_info(item));
+    }
+    return result;
 }
 
 } // namespace onebot
