@@ -70,6 +70,59 @@ bool HttpClient::parse_response(const httplib::Result& res)
     }
 }
 
+ApiResponse HttpClient::parse_response_with_data(const httplib::Result& res)
+{
+    if (!res) {
+        std::cerr << "HTTP request failed: network error" << std::endl;
+        return {false, json(), -1, "Network error"};
+    }
+    
+    if (res->status != 200) {
+        std::cerr << "HTTP request failed: status " << res->status << std::endl;
+        return {false, json(), res->status, "HTTP error"};
+    }
+    
+    try {
+        const json response = json::parse(res->body);
+        const std::string status = response.value("status", "");
+        const int rc = response.value("retcode", -1);
+        std::string msg = response.value("msg", "");
+        json data = response.value("data", json());
+
+        std::cout << "response: " << response.dump() << std::endl;
+
+        // status: "ok" (retcode=0), "async" (retcode=1), "failed" (retcode!=0且!=1)
+        if (status == "ok" || (status.empty() && rc == 0)) {
+            // 成功
+            return {true, data, rc, msg};
+        } else if (status == "async" || rc == 1) {
+            // 异步处理，视为成功但无法确定最终结果
+            if (msg.empty()) {
+                msg = "Request submitted asynchronously";
+            }
+            return {true, data, rc, msg};
+        } else {
+            // 失败
+            if (msg.empty()) {
+                if (rc == 200) {
+                    msg = "Unexpected retcode 200 (possibly non-standard implementation)";
+                } else {
+                    msg = "API request failed";
+                }
+            }
+            std::cerr << "OneBot API error: " << msg;
+            if (!status.empty()) {
+                std::cerr << " (status: " << status;
+            }
+            std::cerr << ", code: " << rc << ")" << std::endl;
+            return {false, data, rc, msg};
+        }
+    } catch (const json::parse_error& e) {
+        std::cerr << "Failed to parse OneBot response: " << e.what() << std::endl;
+        return {false, json(), -1, "Parse error: " + std::string(e.what())};
+    }
+}
+
 bool HttpClient::send_api_request(const std::string& action, const json& params) const {
     if (!client_) {
         return false;
@@ -79,6 +132,17 @@ bool HttpClient::send_api_request(const std::string& action, const json& params)
     const auto res = client_->Post("/" + action, headers, params.dump(), "application/json");
     
     return parse_response(res);
+}
+
+ApiResponse HttpClient::send_api_request_with_response(const std::string& action, const json& params) const {
+    if (!client_) {
+        return {false, json(), -1, "Client not initialized"};
+    }
+    
+    const httplib::Headers headers = build_headers();
+    const auto res = client_->Post("/" + action, headers, params.dump(), "application/json");
+    
+    return parse_response_with_data(res);
 }
 
 bool HttpClient::send_private_msg(const std::string& user_id, const Message& message) const {
@@ -120,6 +184,56 @@ bool HttpClient::send_group_image(const std::string& group_id, const std::string
     Message msg;
     msg.push_back(MessageSegment::image(file_data));
     return send_group_msg(group_id, msg);
+}
+
+ApiResponse HttpClient::get_msg(const std::string& message_id) const {
+    const json params = {{"message_id", message_id}};
+    return send_api_request_with_response("get_msg", params);
+}
+
+bool HttpClient::delete_msg(const std::string& message_id) const {
+    const json params = {{"message_id", message_id}};
+    return send_api_request("delete_msg", params);
+}
+
+ApiResponse HttpClient::get_stranger_info(const std::string& user_id, bool no_cache) const {
+    json params = {{"user_id", user_id}};
+    if (no_cache) {
+        params["no_cache"] = true;
+    }
+    return send_api_request_with_response("get_stranger_info", params);
+}
+
+ApiResponse HttpClient::get_group_info(const std::string& group_id, bool no_cache) const {
+    json params = {{"group_id", group_id}};
+    if (no_cache) {
+        params["no_cache"] = true;
+    }
+    return send_api_request_with_response("get_group_info", params);
+}
+
+ApiResponse HttpClient::get_group_list(bool no_cache) const {
+    json params;
+    if (no_cache) {
+        params["no_cache"] = true;
+    }
+    return send_api_request_with_response("get_group_list", params);
+}
+
+ApiResponse HttpClient::get_group_member_info(const std::string& group_id, const std::string& user_id, bool no_cache) const {
+    json params = {{"group_id", group_id}, {"user_id", user_id}};
+    if (no_cache) {
+        params["no_cache"] = true;
+    }
+    return send_api_request_with_response("get_group_member_info", params);
+}
+
+ApiResponse HttpClient::get_group_member_list(const std::string& group_id, bool no_cache) const {
+    json params = {{"group_id", group_id}};
+    if (no_cache) {
+        params["no_cache"] = true;
+    }
+    return send_api_request_with_response("get_group_member_list", params);
 }
 
 } // namespace onebot

@@ -43,12 +43,14 @@ int main() {
             // 在后台线程中发送回复，避免阻塞
             std::thread([&adapter, event]() {
                 std::this_thread::sleep_for(std::chrono::milliseconds(100));
-                [[maybe_unused]] auto is_ok = adapter.send_private_message(event.user_id, "收到您的消息！");
+                const auto response = adapter.get_stranger_info(event.user_id, true);
+                adapter.send_private_message(event.user_id, "收到您的消息！");
+                adapter.send_private_message(event.user_id, response.data.dump());
             }).detach();
         } else if (event.message_type == "group") {
             std::thread([&adapter, event]() {
                 std::this_thread::sleep_for(std::chrono::milliseconds(100));
-                [[maybe_unused]] auto is_ok = adapter.send_group_message(event.group_id, "收到群消息！");
+                adapter.send_group_message(event.group_id, "收到群消息！");
             }).detach();
         }
     });

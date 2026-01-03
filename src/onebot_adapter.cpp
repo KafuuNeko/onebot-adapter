@@ -161,6 +161,34 @@ bool OneBotAdapter::send_group_image(const std::string& group_id, const std::str
     return http_client_->send_group_image(group_id, image_data, is_base64);
 }
 
+ApiResponse OneBotAdapter::get_message(const std::string& message_id) const {
+    return http_client_->get_msg(message_id);
+}
+
+bool OneBotAdapter::delete_message(const std::string& message_id) const {
+    return http_client_->delete_msg(message_id);
+}
+
+ApiResponse OneBotAdapter::get_stranger_info(const std::string& user_id, const bool no_cache) const {
+    return http_client_->get_stranger_info(user_id, no_cache);
+}
+
+ApiResponse OneBotAdapter::get_group_info(const std::string& group_id, const bool no_cache) const {
+    return http_client_->get_group_info(group_id, no_cache);
+}
+
+ApiResponse OneBotAdapter::get_group_list(const bool no_cache) const {
+    return http_client_->get_group_list(no_cache);
+}
+
+ApiResponse OneBotAdapter::get_group_member_info(const std::string& group_id, const std::string& user_id, const bool no_cache) const {
+    return http_client_->get_group_member_info(group_id, user_id, no_cache);
+}
+
+ApiResponse OneBotAdapter::get_group_member_list(const std::string& group_id, const bool no_cache) const {
+    return http_client_->get_group_member_list(group_id, no_cache);
+}
+
 void OneBotAdapter::on_websocket_message(const std::string& data) {
     try {
         const json event = json::parse(data);
@@ -274,6 +302,50 @@ void OneBotAdapter::parse_face_segment(const json& seg, Message& msg) {
     }
 }
 
+void OneBotAdapter::parse_record_segment(const json& seg, Message& msg) {
+    const json data = seg.value("data", json::object());
+    if (const std::string file = data.value("file", ""); !file.empty()) {
+        msg.push_back(MessageSegment::record(file));
+    }
+}
+
+void OneBotAdapter::parse_video_segment(const json& seg, Message& msg) {
+    const json data = seg.value("data", json::object());
+    if (const std::string file = data.value("file", ""); !file.empty()) {
+        msg.push_back(MessageSegment::video(file));
+    }
+}
+
+void OneBotAdapter::parse_reply_segment(const json& seg, Message& msg) {
+    const json data = seg.value("data", json::object());
+    std::string id;
+    if (data.contains("id")) {
+        if (data["id"].is_string()) {
+            id = data["id"].get<std::string>();
+        } else {
+            id = std::to_string(data["id"].get<int64_t>());
+        }
+    }
+    if (!id.empty()) {
+        msg.push_back(MessageSegment::reply(id));
+    }
+}
+
+void OneBotAdapter::parse_forward_segment(const json& seg, Message& msg) {
+    const json data = seg.value("data", json::object());
+    std::string id;
+    if (data.contains("id")) {
+        if (data["id"].is_string()) {
+            id = data["id"].get<std::string>();
+        } else {
+            id = std::to_string(data["id"].get<int64_t>());
+        }
+    }
+    if (!id.empty()) {
+        msg.push_back(MessageSegment::forward(id));
+    }
+}
+
 Message OneBotAdapter::parse_message(const json& msg_json) {
     Message msg;
 
@@ -297,6 +369,14 @@ Message OneBotAdapter::parse_message(const json& msg_json) {
             parse_at_segment(seg, msg);
         } else if (type == "face") {
             parse_face_segment(seg, msg);
+        } else if (type == "record") {
+            parse_record_segment(seg, msg);
+        } else if (type == "video") {
+            parse_video_segment(seg, msg);
+        } else if (type == "reply") {
+            parse_reply_segment(seg, msg);
+        } else if (type == "forward") {
+            parse_forward_segment(seg, msg);
         }
     }
 

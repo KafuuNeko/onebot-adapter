@@ -103,12 +103,50 @@ int main() {
 - `bool send_private_image(const std::string& user_id, const std::string& image_data, bool is_base64 = true)` - 发送私聊图片
 - `bool send_group_image(const std::string& group_id, const std::string& image_data, bool is_base64 = true)` - 发送群图片
 
+#### 消息操作
+
+- `ApiResponse get_message(const std::string& message_id)` - 获取消息
+- `bool delete_message(const std::string& message_id)` - 删除消息
+
+#### 用户和群组信息
+
+- `ApiResponse get_stranger_info(const std::string& user_id, bool no_cache = false)` - 获取用户信息
+- `ApiResponse get_group_info(const std::string& group_id, bool no_cache = false)` - 获取群信息
+- `ApiResponse get_group_list(bool no_cache = false)` - 获取群列表
+- `ApiResponse get_group_member_info(const std::string& group_id, const std::string& user_id, bool no_cache = false)` - 获取群成员信息
+- `ApiResponse get_group_member_list(const std::string& group_id, bool no_cache = false)` - 获取群成员列表
+
 ### 消息段类型
 
 - `MessageSegment::text(const std::string& text)` - 文本消息段
 - `MessageSegment::image(const std::string& file)` - 图片消息段
 - `MessageSegment::at(const std::string& user_id)` - @用户消息段
 - `MessageSegment::face(int32_t face_id)` - 表情消息段
+- `MessageSegment::record(const std::string& file)` - 语音消息段
+- `MessageSegment::video(const std::string& file)` - 视频消息段
+- `MessageSegment::reply(const std::string& message_id)` - 回复消息段
+- `MessageSegment::forward(const std::string& id)` - 转发消息段
+
+### API 响应
+
+所有返回 `ApiResponse` 的方法都包含以下字段：
+
+- `bool success` - 请求是否成功
+- `json data` - 响应数据（JSON格式）
+- `int retcode` - 返回码（0表示成功）
+- `std::string msg` - 错误消息（如果失败）
+
+使用示例：
+
+```cpp
+auto response = adapter.get_stranger_info("123456789");
+if (response.success) {
+    json user_data = response.data;
+    std::cout << "用户信息: " << user_data.dump() << std::endl;
+} else {
+    std::cerr << "获取用户信息失败: " << response.msg << std::endl;
+}
+```
 
 ## 许可证
 

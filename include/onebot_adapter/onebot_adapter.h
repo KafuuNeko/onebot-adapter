@@ -54,6 +54,29 @@ public:
     
     // 发送图片（群聊）
     bool send_group_image(const std::string& group_id, const std::string& image_data, bool is_base64 = true) const;
+    
+    // 消息操作
+    // 获取消息
+    ApiResponse get_message(const std::string& message_id) const;
+    
+    // 删除消息
+    bool delete_message(const std::string& message_id) const;
+    
+    // 用户和群组信息
+    // 获取用户信息
+    ApiResponse get_stranger_info(const std::string& user_id, bool no_cache = false) const;
+    
+    // 获取群信息
+    ApiResponse get_group_info(const std::string& group_id, bool no_cache = false) const;
+    
+    // 获取群列表
+    ApiResponse get_group_list(bool no_cache = false) const;
+    
+    // 获取群成员信息
+    ApiResponse get_group_member_info(const std::string& group_id, const std::string& user_id, bool no_cache = false) const;
+    
+    // 获取群成员列表
+    ApiResponse get_group_member_list(const std::string& group_id, bool no_cache = false) const;
 
 private:
     void on_websocket_message(const std::string& data);
@@ -69,6 +92,10 @@ private:
     static void parse_image_segment(const json& seg, Message& msg);
     static void parse_at_segment(const json& seg, Message& msg);
     static void parse_face_segment(const json& seg, Message& msg);
+    static void parse_record_segment(const json& seg, Message& msg);
+    static void parse_video_segment(const json& seg, Message& msg);
+    static void parse_reply_segment(const json& seg, Message& msg);
+    static void parse_forward_segment(const json& seg, Message& msg);
     
     std::string ws_url_;
     std::string ws_access_token_;
